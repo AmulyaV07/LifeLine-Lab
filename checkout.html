@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Life Line Lab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="tests.html">Our Tests</a></li>
+                <li><a href="book-test.html">Book Test</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>Checkout</h1>
+        <p>Complete your booking</p>
+    </section>
+
+    <!-- Checkout Section -->
+    <section style="padding: 50px 0; background: var(--light-color);">
+        <div class="container">
+            <!-- Booking Steps -->
+            <div class="booking-steps" style="max-width: 600px; margin: 0 auto 40px;">
+                <div class="booking-step completed">
+                    <div class="booking-step-number"><i class="fas fa-check"></i></div>
+                    <span>Select Tests</span>
+                </div>
+                <div class="booking-step active">
+                    <div class="booking-step-number">2</div>
+                    <span>Patient Details</span>
+                </div>
+                <div class="booking-step">
+                    <div class="booking-step-number">3</div>
+                    <span>Confirm</span>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 400px; gap: 30px;">
+                <!-- Left Side - Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user"></i> Patient Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkoutForm">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="patientName">Patient Name *</label>
+                                    <input type="text" id="patientName" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="patientAge">Age *</label>
+                                    <input type="number" id="patientAge" class="form-control" min="1" max="120" required>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="patientGender">Gender *</label>
+                                    <select id="patientGender" class="form-control" required>
+                                        <option value="">Select</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="patientPhone">Phone Number *</label>
+                                    <input type="tel" id="patientPhone" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientEmail">Email *</label>
+                                <input type="email" id="patientEmail" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientAddress">Address for Sample Collection *</label>
+                                <textarea id="patientAddress" class="form-control" rows="3" required></textarea>
+                            </div>
+
+                            <hr style="margin: 30px 0;">
+
+                            <h4 style="margin-bottom: 20px;"><i class="fas fa-calendar-alt"></i> Schedule Appointment</h4>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label for="appointmentDate">Preferred Date *</label>
+                                    <input type="date" id="appointmentDate" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointmentTime">Preferred Time *</label>
+                                    <select id="appointmentTime" class="form-control" required>
+                                        <option value="">Select Time Slot</option>
+                                        <option value="07:00-08:00">07:00 AM - 08:00 AM</option>
+                                        <option value="08:00-09:00">08:00 AM - 09:00 AM</option>
+                                        <option value="09:00-10:00">09:00 AM - 10:00 AM</option>
+                                        <option value="10:00-11:00">10:00 AM - 11:00 AM</option>
+                                        <option value="11:00-12:00">11:00 AM - 12:00 PM</option>
+                                        <option value="14:00-15:00">02:00 PM - 03:00 PM</option>
+                                        <option value="15:00-16:00">03:00 PM - 04:00 PM</option>
+                                        <option value="16:00-17:00">04:00 PM - 05:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="specialInstructions">Special Instructions (Optional)</label>
+                                <textarea id="specialInstructions" class="form-control" rows="2" placeholder="Any special requirements or medical conditions..."></textarea>
+                            </div>
+
+                            <hr style="margin: 30px 0;">
+
+                            <h4 style="margin-bottom: 20px;"><i class="fas fa-credit-card"></i> Payment Method</h4>
+                            
+                            <div class="form-group">
+                                <div class="form-check" style="margin-bottom: 15px;">
+                                    <input type="radio" id="payOnline" name="paymentMethod" value="online" checked>
+                                    <label for="payOnline">Pay Online (Card / UPI / Net Banking)</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="radio" id="payCash" name="paymentMethod" value="cash">
+                                    <label for="payCash">Pay on Collection (Cash)</label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right Side - Order Summary -->
+                <div>
+                    <div class="card" style="position: sticky; top: 100px;">
+                        <div class="card-header">
+                            <h3><i class="fas fa-shopping-cart"></i> Order Summary</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="orderSummary">
+                                <!-- Filled dynamically -->
+                            </div>
+                            
+                            <hr style="margin: 20px 0;">
+                            
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Subtotal</span>
+                                <span id="subtotal">₹0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Home Collection</span>
+                                <span class="text-success">FREE</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Discount</span>
+                                <span class="text-success" id="discount">-₹0</span>
+                            </div>
+                            
+                            <hr style="margin: 20px 0;">
+                            
+                            <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 600;">
+                                <span>Total</span>
+                                <span class="text-primary" id="total">₹0</span>
+                            </div>
+
+                            <button type="button" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 20px;" onclick="confirmBooking()">
+                                <i class="fas fa-check-circle"></i> Confirm Booking
+                            </button>
+
+                            <p style="text-align: center; font-size: 12px; color: var(--secondary-color); margin-top: 15px;">
+                                <i class="fas fa-lock"></i> Your information is secure and encrypted
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Life Line Lab. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if logged in
+            if (!Auth.isLoggedIn()) {
+                showToast('Please login to continue', 'warning');
+                window.location.href = 'login.html?redirect=checkout.html';
+                return;
+            }
+
+            // Check if cart has items
+            if (BookingSystem.cart.length === 0) {
+                showToast('Your cart is empty', 'warning');
+                window.location.href = 'book-test.html';
+                return;
+            }
+
+            // Pre-fill user data
+            const user = Auth.currentUser;
+            document.getElementById('patientName').value = user.name || '';
+            document.getElementById('patientPhone').value = user.phone || '';
+            document.getElementById('patientEmail').value = user.email || '';
+            document.getElementById('patientAddress').value = user.address || '';
+
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointmentDate').min = today;
+            document.getElementById('appointmentDate').value = today;
+
+            // Load order summary
+            loadOrderSummary();
+        });
+
+        function loadOrderSummary() {
+            const container = document.getElementById('orderSummary');
+            let html = '';
+
+            BookingSystem.cart.forEach(test => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e9ecef;">
+                        <div>
+                            <strong style="font-size: 14px;">${test.name}</strong>
+                            <p style="font-size: 12px; color: var(--secondary-color); margin: 0;">${test.description}</p>
+                        </div>
+                        <span>₹${test.price}</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            const total = BookingSystem.getTotal();
+            document.getElementById('subtotal').textContent = '₹' + total;
+            document.getElementById('total').textContent = '₹' + total;
+        }
+
+        function confirmBooking() {
+            const form = document.getElementById('checkoutForm');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const bookingData = {
+                patientName: document.getElementById('patientName').value,
+                patientAge: document.getElementById('patientAge').value,
+                patientGender: document.getElementById('patientGender').value,
+                patientPhone: document.getElementById('patientPhone').value,
+                patientEmail: document.getElementById('patientEmail').value,
+                patientAddress: document.getElementById('patientAddress').value,
+                appointmentDate: document.getElementById('appointmentDate').value,
+                appointmentTime: document.getElementById('appointmentTime').value,
+                specialInstructions: document.getElementById('specialInstructions').value,
+                paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value
+            };
+
+            const booking = BookingSystem.createBooking(bookingData);
+
+            // Show success message
+            showToast('Booking confirmed successfully!', 'success');
+
+            // Redirect to success page
+            setTimeout(() => {
+                window.location.href = `booking-success.html?id=${booking.id}`;
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

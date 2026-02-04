@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Test - Life Line Lab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="tests.html">Our Tests</a></li>
+                <li><a href="book-test.html" class="active">Book Test</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>Book Your Test</h1>
+        <p>Select tests and schedule your appointment</p>
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <span>Book Test</span>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section style="padding: 50px 0; background: var(--light-color);">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: 1fr 350px; gap: 30px;">
+                <!-- Left Side - Test Selection -->
+                <div>
+                    <!-- Search -->
+                    <div class="search-bar" style="margin-bottom: 20px;">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="testSearch" placeholder="Search for tests...">
+                    </div>
+
+                    <!-- Category Tabs -->
+                    <div class="category-tabs" id="categoryTabs" style="margin-bottom: 20px;">
+                        <button class="category-tab active" data-category="all">All</button>
+                    </div>
+
+                    <!-- Tests List -->
+                    <div class="tests-list" id="testsList">
+                        <!-- Tests loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Right Side - Cart Summary -->
+                <div>
+                    <div class="cart-summary" id="cartSummary">
+                        <h3>Selected Tests</h3>
+                        <div class="empty-cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>No tests selected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>Life Line <strong>Lab</strong></span>
+                    </div>
+                    <p>Your trusted partner in healthcare diagnostics.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="tests.html">Our Tests</a></li>
+                        <li><a href="book-test.html">Book Test</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                        <li><i class="fas fa-envelope"></i> info@lifelinelab.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Life Line Lab. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load categories
+            const categoryTabs = document.getElementById('categoryTabs');
+            TestData.categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-tab';
+                btn.dataset.category = cat.id;
+                btn.innerHTML = `${cat.icon} ${cat.name}`;
+                categoryTabs.appendChild(btn);
+            });
+
+            // Load all tests
+            loadTests('all');
+
+            // Check for URL params
+            const urlParams = new URLSearchParams(window.location.search);
+            const testId = urlParams.get('testId');
+            const packageId = urlParams.get('package');
+
+            if (testId) {
+                BookingSystem.addToCart(parseInt(testId));
+            }
+
+            if (packageId) {
+                const pkg = TestData.getPackageById(packageId);
+                if (pkg) {
+                    pkg.tests.forEach(tId => BookingSystem.addToCart(tId));
+                }
+            }
+
+            // Update cart UI
+            BookingSystem.updateCartUI();
+
+            // Category tab click
+            categoryTabs.addEventListener('click', function(e) {
+                if (e.target.classList.contains('category-tab')) {
+                    document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+                    e.target.classList.add('active');
+                    loadTests(e.target.dataset.category);
+                }
+            });
+
+            // Search
+            document.getElementById('testSearch').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                const tests = query ? TestData.tests.filter(t => 
+                    t.name.toLowerCase().includes(query) || 
+                    t.description.toLowerCase().includes(query)
+                ) : TestData.tests;
+                renderTests(tests);
+            });
+        });
+
+        function loadTests(category) {
+            const tests = category === 'all' ? TestData.tests : TestData.getTestsByCategory(category);
+            renderTests(tests);
+        }
+
+        function renderTests(tests) {
+            const container = document.getElementById('testsList');
+            container.innerHTML = tests.map(test => {
+                const isSelected = BookingSystem.cart.find(t => t.id === test.id);
+                return `
+                    <div class="test-item ${isSelected ? 'selected' : ''}" onclick="toggleTest(${test.id})">
+                        <div class="test-item-header">
+                            <h4>${test.name}</h4>
+                            <div class="test-item-checkbox">
+                                ${isSelected ? '<i class="fas fa-check"></i>' : ''}
+                            </div>
+                        </div>
+                        <p>${test.description}</p>
+                        <span class="test-item-price">₹${test.price}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTest(testId) {
+            const isInCart = BookingSystem.cart.find(t => t.id === testId);
+            if (isInCart) {
+                BookingSystem.removeFromCart(testId);
+            } else {
+                BookingSystem.addToCart(testId);
+            }
+            // Re-render current view
+            const activeCategory = document.querySelector('.category-tab.active').dataset.category;
+            loadTests(activeCategory);
+        }
+    </script>
+</body>
+</html>

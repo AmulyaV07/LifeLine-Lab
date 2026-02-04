@@ -1,0 +1,95 @@
+.admin-reports {
+  padding: 30px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  max-width: 500px;
+}
+
+.search-bar svg {
+  font-size: 20px;
+  color: var(--secondary);
+}
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  font-size: 15px;
+  background: none;
+}
+
+.search-bar input:focus {
+  outline: none;
+}
+
+.table-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.test-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.test-info .test-icon {
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--secondary);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.action-buttons .btn {
+  padding: 8px;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+@media (max-width: 576px) {
+  .admin-reports {
+    padding: 20px;
+  }
+}

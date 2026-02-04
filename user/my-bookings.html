@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../tests.html">Our Tests</a></li>
+                <li><a href="../book-test.html">Book Test</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="userAvatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4 id="userName">John Doe</h4>
+                        <span>Patient</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="my-bookings.html" class="active"><i class="fas fa-calendar-check"></i> My Bookings</a>
+                <a href="my-reports.html"><i class="fas fa-file-medical"></i> My Reports</a>
+                <a href="../book-test.html"><i class="fas fa-flask"></i> Book New Test</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>My Bookings</h1>
+                <p>View and manage all your test bookings</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="filterStatus">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date:</label>
+                    <select id="filterDate">
+                        <option value="all">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <div style="margin-left: auto;">
+                    <a href="../book-test.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Book New Test
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bookings List -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive" id="bookingsTable">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Booking Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="bookingDetails">
+                <!-- Loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let allBookings = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const user = Auth.currentUser;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAvatar').textContent = getInitials(user.name);
+
+            loadBookings();
+
+            // Filters
+            document.getElementById('filterStatus').addEventListener('change', filterBookings);
+            document.getElementById('filterDate').addEventListener('change', filterBookings);
+        });
+
+        function loadBookings() {
+            const bookings = Storage.get('bookings') || [];
+            allBookings = bookings
+                .filter(b => b.userId === Auth.currentUser.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            renderBookings(allBookings);
+        }
+
+        function filterBookings() {
+            const status = document.getElementById('filterStatus').value;
+            const date = document.getElementById('filterDate').value;
+
+            let filtered = [...allBookings];
+
+            if (status !== 'all') {
+                filtered = filtered.filter(b => b.status === status);
+            }
+
+            if (date !== 'all') {
+                const now = new Date();
+                filtered = filtered.filter(b => {
+                    const bookingDate = new Date(b.createdAt);
+                    if (date === 'today') {
+                        return bookingDate.toDateString() === now.toDateString();
+                    } else if (date === 'week') {
+                        const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+                        return bookingDate >= weekAgo;
+                    } else if (date === 'month') {
+                        const monthAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+                        return bookingDate >= monthAgo;
+                    }
+                    return true;
+                });
+            }
+
+            renderBookings(filtered);
+        }
+
+        function renderBookings(bookings) {
+            const container = document.getElementById('bookingsTable');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-calendar-times" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Bookings Found</h3>
+                        <p class="text-secondary">You haven't made any bookings yet.</p>
+                        <a href="../book-test.html" class="btn btn-primary mt-2">Book Your First Test</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Patient Name</th>
+                            <th>Appointment</th>
+                            <th>Tests</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings.map(b => `
+                            <tr>
+                                <td><strong>${b.id}</strong></td>
+                                <td>${b.patientName}</td>
+                                <td>${formatDate(b.appointmentDate)}<br><small class="text-secondary">${b.appointmentTime}</small></td>
+                                <td>${b.tests.length} Tests</td>
+                                <td><strong>₹${b.total}</strong></td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn view" onclick="viewBooking('${b.id}')" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        ${b.status === 'completed' ? `
+                                            <button class="action-btn edit" onclick="downloadReport('${b.id}')" title="Download Report">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function viewBooking(bookingId) {
+            const booking = allBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            const container = document.getElementById('bookingDetails');
+            container.innerHTML = `
+                <div class="detail-row">
+                    <span class="label">Booking ID:</span>
+                    <span class="value">${booking.id}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Patient Name:</span>
+                    <span class="value">${booking.patientName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Phone:</span>
+                    <span class="value">${booking.patientPhone}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Email:</span>
+                    <span class="value">${booking.patientEmail}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Address:</span>
+                    <span class="value">${booking.patientAddress}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Appointment:</span>
+                    <span class="value">${formatDate(booking.appointmentDate)} at ${booking.appointmentTime}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Status:</span>
+                    <span class="value"><span class="status-badge status-${booking.status}">${booking.status}</span></span>
+                </div>
+                <hr>
+                <h4 style="margin: 15px 0;">Tests Booked:</h4>
+                <ul style="padding-left: 20px;">
+                    ${booking.tests.map(t => `<li>${t.name} - ₹${t.price}</li>`).join('')}
+                </ul>
+                <hr>
+                <div class="detail-row">
+                    <span class="label"><strong>Total Amount:</strong></span>
+                    <span class="value"><strong>₹${booking.total}</strong></span>
+                </div>
+            `;
+
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+
+        function downloadReport(bookingId) {
+            showToast('Downloading report...', 'info');
+            setTimeout(() => {
+                showToast('Report downloaded successfully!', 'success');
+            }, 1000);
+        }
+    </script>
+
+    <style>
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-row .label {
+            color: var(--secondary-color);
+        }
+    </style>
+</body>
+</html>

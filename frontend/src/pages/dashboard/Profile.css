@@ -1,0 +1,153 @@
+.profile-page {
+  padding: 30px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.profile-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profile-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.profile-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-card .card-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+
+.edit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--light);
+  border: none;
+  border-radius: var(--radius);
+  font-weight: 500;
+  color: var(--primary);
+  transition: var(--transition);
+}
+
+.edit-btn:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Profile Info */
+.profile-info {
+  padding: 24px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--secondary);
+}
+
+.info-value {
+  font-weight: 500;
+}
+
+/* Profile Form */
+.profile-form,
+.password-form {
+  padding: 24px;
+}
+
+.profile-form .input-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--light);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+.profile-form .input-group:focus-within {
+  border-color: var(--primary);
+  background: var(--white);
+}
+
+.profile-form .input-group svg {
+  font-size: 20px;
+  color: var(--secondary);
+}
+
+.profile-form .input-group input {
+  flex: 1;
+  border: none;
+  background: none;
+  font-size: 15px;
+}
+
+.profile-form .input-group input:focus {
+  outline: none;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Security Options */
+.security-options {
+  padding: 24px;
+}
+
+.security-options p {
+  color: var(--secondary);
+  margin-bottom: 16px;
+}
+
+.security-options .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 576px) {
+  .profile-page {
+    padding: 20px;
+  }
+
+  .info-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+}

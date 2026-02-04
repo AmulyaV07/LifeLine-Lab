@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../tests.html">Our Tests</a></li>
+                <li><a href="../book-test.html">Book Test</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="userAvatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4 id="userName">John Doe</h4>
+                        <span>Patient</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="my-bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a>
+                <a href="my-reports.html"><i class="fas fa-file-medical"></i> My Reports</a>
+                <a href="../book-test.html"><i class="fas fa-flask"></i> Book New Test</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications <span class="badge-count" id="notifCount">0</span></a>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>Welcome back, <span id="welcomeName">John</span>! 👋</h1>
+                <p>Here's an overview of your health journey</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="totalBookings">0</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="pendingBookings">0</h3>
+                        <p>Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="completedBookings">0</h3>
+                        <p>Completed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon purple">
+                        <i class="fas fa-file-medical"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="totalReports">0</h3>
+                        <p>Reports Available</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Recent Bookings -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Recent Bookings</h3>
+                        <a href="my-bookings.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="recent-orders" id="recentBookings">
+                            <p class="text-center text-secondary">No bookings yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div style="display: grid; gap: 15px;">
+                            <a href="../book-test.html" class="btn btn-primary" style="justify-content: flex-start;">
+                                <i class="fas fa-flask"></i> Book a New Test
+                            </a>
+                            <a href="my-reports.html" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-download"></i> Download Reports
+                            </a>
+                            <a href="profile.html" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-user-edit"></i> Update Profile
+                            </a>
+                            <a href="../contact.html" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-headset"></i> Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Reports -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-file-medical"></i> Recent Reports</h3>
+                        <a href="my-reports.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div id="recentReports">
+                            <p class="text-center text-secondary">No reports available</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-bell"></i> Notifications</h3>
+                        <a href="notifications.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="notifications-list" id="notificationsList">
+                            <p class="text-center text-secondary">No new notifications</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar Toggle -->
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if logged in
+            if (!Auth.isLoggedIn()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            // Check if admin (redirect to admin dashboard)
+            if (Auth.isAdmin()) {
+                window.location.href = '../admin/dashboard.html';
+                return;
+            }
+
+            const user = Auth.currentUser;
+
+            // Update user info
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAvatar').textContent = getInitials(user.name);
+            document.getElementById('welcomeName').textContent = user.name.split(' ')[0];
+
+            // Load statistics
+            loadStatistics();
+
+            // Load recent bookings
+            loadRecentBookings();
+
+            // Load recent reports
+            loadRecentReports();
+
+            // Load notifications
+            loadNotifications();
+        });
+
+        function loadStatistics() {
+            const bookings = Storage.get('bookings') || [];
+            const userBookings = bookings.filter(b => b.userId === Auth.currentUser.id);
+            const reports = Storage.get('reports') || [];
+            const userReports = reports.filter(r => {
+                const booking = bookings.find(b => b.id === r.bookingId);
+                return booking && booking.userId === Auth.currentUser.id;
+            });
+
+            document.getElementById('totalBookings').textContent = userBookings.length;
+            document.getElementById('pendingBookings').textContent = userBookings.filter(b => b.status === 'pending' || b.status === 'processing').length;
+            document.getElementById('completedBookings').textContent = userBookings.filter(b => b.status === 'completed').length;
+            document.getElementById('totalReports').textContent = userReports.length;
+
+            // Notification count
+            const notifications = NotificationSystem.getByUser(Auth.currentUser.id);
+            const unreadCount = notifications.filter(n => !n.read).length;
+            document.getElementById('notifCount').textContent = unreadCount;
+            if (unreadCount === 0) {
+                document.getElementById('notifCount').style.display = 'none';
+            }
+        }
+
+        function loadRecentBookings() {
+            const bookings = Storage.get('bookings') || [];
+            const userBookings = bookings
+                .filter(b => b.userId === Auth.currentUser.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 5);
+
+            const container = document.getElementById('recentBookings');
+
+            if (userBookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-calendar-times" style="font-size: 40px; color: #e9ecef; margin-bottom: 10px;"></i>
+                        <p class="text-secondary">No bookings yet</p>
+                        <a href="../book-test.html" class="btn btn-sm btn-primary">Book Your First Test</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Date</th>
+                            <th>Tests</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${userBookings.map(b => `
+                            <tr>
+                                <td><strong>${b.id}</strong></td>
+                                <td>${formatDate(b.appointmentDate)}</td>
+                                <td>${b.tests.length} Tests</td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function loadRecentReports() {
+            const bookings = Storage.get('bookings') || [];
+            const reports = Storage.get('reports') || [];
+            
+            const userReports = reports
+                .filter(r => {
+                    const booking = bookings.find(b => b.id === r.bookingId);
+                    return booking && booking.userId === Auth.currentUser.id;
+                })
+                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))
+                .slice(0, 3);
+
+            const container = document.getElementById('recentReports');
+
+            if (userReports.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-file-medical" style="font-size: 40px; color: #e9ecef; margin-bottom: 10px;"></i>
+                        <p class="text-secondary">No reports available yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = userReports.map(r => {
+                const booking = bookings.find(b => b.id === r.bookingId);
+                return `
+                    <div class="uploaded-file">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="uploaded-file-info">
+                            <h5>Report - ${r.bookingId}</h5>
+                            <span>${formatDate(r.uploadedAt)}</span>
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="downloadReport('${r.id}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadNotifications() {
+            const notifications = NotificationSystem.getByUser(Auth.currentUser.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 5);
+
+            const container = document.getElementById('notificationsList');
+
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-bell-slash" style="font-size: 40px; color: #e9ecef; margin-bottom: 10px;"></i>
+                        <p class="text-secondary">No notifications</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.read ? '' : 'unread'}">
+                    <div class="notification-icon ${n.type || 'info'}">
+                        <i class="fas fa-${n.type === 'success' ? 'check' : 'info'}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <h5>${n.title}</h5>
+                        <p>${n.message}</p>
+                        <span class="notification-time">${formatDateTime(n.createdAt)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadReport(reportId) {
+            showToast('Report download started...', 'info');
+            // In a real app, this would download the actual PDF
+            setTimeout(() => {
+                showToast('Report downloaded successfully!', 'success');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

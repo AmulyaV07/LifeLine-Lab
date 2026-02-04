@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Admin - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html"><i class="fas fa-calendar-check"></i> All Bookings</a>
+                <a href="patients.html"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html" class="active"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>Messages</h1>
+                <p>View messages from contact form</p>
+            </div>
+
+            <!-- Messages List -->
+            <div class="card">
+                <div class="card-body">
+                    <div id="messagesList">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Message Details Modal -->
+    <div class="modal-overlay" id="messageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Message Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="messageDetails">
+                <!-- Loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+                <button class="btn btn-primary" onclick="replyMessage()">
+                    <i class="fas fa-reply"></i> Reply via Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let currentMessageEmail = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadMessages();
+        });
+
+        function loadMessages() {
+            const messages = (Storage.get('contactMessages') || [])
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const container = document.getElementById('messagesList');
+
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-inbox" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Messages</h3>
+                        <p class="text-secondary">No messages from contact form yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = messages.map(m => `
+                <div class="notification-item ${m.read ? '' : 'unread'}" onclick="viewMessage(${m.id})" style="cursor: pointer;">
+                    <div class="notification-icon ${m.read ? 'info' : 'success'}">
+                        <i class="fas fa-envelope${m.read ? '-open' : ''}"></i>
+                    </div>
+                    <div class="notification-content" style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h5>${m.name}</h5>
+                            <span class="notification-time">${formatDateTime(m.createdAt)}</span>
+                        </div>
+                        <p style="font-weight: 500; margin-bottom: 5px;">${m.subject}</p>
+                        <p style="color: var(--secondary-color);">${m.message.substring(0, 100)}${m.message.length > 100 ? '...' : ''}</p>
+                        <small class="text-secondary">${m.email}</small>
+                    </div>
+                    ${!m.read ? '<span style="width: 10px; height: 10px; background: var(--primary-color); border-radius: 50%;"></span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function viewMessage(messageId) {
+            const messages = Storage.get('contactMessages') || [];
+            const message = messages.find(m => m.id === messageId);
+            if (!message) return;
+
+            // Mark as read
+            message.read = true;
+            Storage.set('contactMessages', messages);
+            loadMessages();
+
+            currentMessageEmail = message.email;
+
+            const container = document.getElementById('messageDetails');
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">From</label>
+                        <p style="margin: 0; font-weight: 500;">${message.name}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Email</label>
+                        <p style="margin: 0;">${message.email}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Phone</label>
+                        <p style="margin: 0;">${message.phone || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Date</label>
+                        <p style="margin: 0;">${formatDateTime(message.createdAt)}</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label class="text-secondary" style="font-size: 12px;">Subject</label>
+                    <p style="margin: 0; font-weight: 500;">${message.subject}</p>
+                </div>
+
+                <div style="background: var(--light-color); padding: 20px; border-radius: 8px;">
+                    <label class="text-secondary" style="font-size: 12px;">Message</label>
+                    <p style="margin: 0; white-space: pre-wrap;">${message.message}</p>
+                </div>
+            `;
+
+            document.getElementById('messageModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('messageModal').classList.remove('active');
+        }
+
+        function replyMessage() {
+            window.location.href = `mailto:${currentMessageEmail}`;
+        }
+    </script>
+</body>
+</html>

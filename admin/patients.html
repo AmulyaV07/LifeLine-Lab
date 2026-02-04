@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - Admin - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html"><i class="fas fa-calendar-check"></i> All Bookings</a>
+                <a href="patients.html" class="active"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>Patients</h1>
+                <p>Manage all registered patients</p>
+            </div>
+
+            <!-- Search -->
+            <div class="filters">
+                <div class="search-bar" style="flex: 1; max-width: 400px; margin: 0;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search patients by name, email or phone...">
+                </div>
+            </div>
+
+            <!-- Patients Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive" id="patientsTable">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Patient Details Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Patient Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="patientDetails">
+                <!-- Loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let allPatients = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadPatients();
+            document.getElementById('searchInput').addEventListener('input', filterPatients);
+        });
+
+        function loadPatients() {
+            const users = Storage.get('users') || [];
+            allPatients = users.filter(u => u.role !== 'admin');
+            renderPatients(allPatients);
+        }
+
+        function filterPatients() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = allPatients;
+            if (search) {
+                filtered = allPatients.filter(p => 
+                    p.name.toLowerCase().includes(search) ||
+                    p.email.toLowerCase().includes(search) ||
+                    (p.phone && p.phone.includes(search))
+                );
+            }
+
+            renderPatients(filtered);
+        }
+
+        function renderPatients(patients) {
+            const container = document.getElementById('patientsTable');
+            const bookings = Storage.get('bookings') || [];
+
+            if (patients.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-users" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Patients Found</h3>
+                        <p class="text-secondary">No patients match your search criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Contact</th>
+                            <th>Registered</th>
+                            <th>Bookings</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${patients.map(p => {
+                            const patientBookings = bookings.filter(b => b.userId === p.id);
+                            return `
+                                <tr>
+                                    <td>
+                                        <div class="order-patient">
+                                            <div class="patient-avatar">${getInitials(p.name)}</div>
+                                            <div>
+                                                <strong>${p.name}</strong>
+                                                <p class="text-secondary" style="font-size: 12px; margin: 0;">${p.gender || 'N/A'}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small>${p.email}</small><br>
+                                        <small class="text-secondary">${p.phone || 'N/A'}</small>
+                                    </td>
+                                    <td>${formatDate(p.createdAt)}</td>
+                                    <td><span class="status-badge status-completed">${patientBookings.length}</span></td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn view" onclick="viewPatient(${p.id})" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function viewPatient(patientId) {
+            const patient = allPatients.find(p => p.id === patientId);
+            if (!patient) return;
+
+            const bookings = Storage.get('bookings') || [];
+            const patientBookings = bookings.filter(b => b.userId === patientId);
+
+            const container = document.getElementById('patientDetails');
+            container.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
+                    <div style="width: 80px; height: 80px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px;">
+                        ${getInitials(patient.name)}
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 5px;">${patient.name}</h3>
+                        <p class="text-secondary" style="margin: 0;">${patient.email}</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Phone</label>
+                        <p style="margin: 0;">${patient.phone || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Gender</label>
+                        <p style="margin: 0;">${patient.gender || 'N/A'}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Date of Birth</label>
+                        <p style="margin: 0;">${patient.dob ? formatDate(patient.dob) : 'N/A'}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Registered</label>
+                        <p style="margin: 0;">${formatDate(patient.createdAt)}</p>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <label class="text-secondary" style="font-size: 12px;">Address</label>
+                        <p style="margin: 0;">${patient.address || 'N/A'}</p>
+                    </div>
+                </div>
+
+                <h4 style="margin-bottom: 15px;">Booking History (${patientBookings.length})</h4>
+                ${patientBookings.length > 0 ? `
+                    <div style="max-height: 200px; overflow-y: auto;">
+                        ${patientBookings.map(b => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: var(--light-color); border-radius: 8px; margin-bottom: 10px;">
+                                <div>
+                                    <strong>${b.id}</strong>
+                                    <p class="text-secondary" style="font-size: 12px; margin: 0;">${formatDate(b.appointmentDate)}</p>
+                                </div>
+                                <span class="status-badge status-${b.status}">${b.status}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : '<p class="text-secondary">No bookings yet</p>'}
+            `;
+
+            document.getElementById('patientModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('patientModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

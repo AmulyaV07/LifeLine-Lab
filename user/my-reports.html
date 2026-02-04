@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reports - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../tests.html">Our Tests</a></li>
+                <li><a href="../book-test.html">Book Test</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="userAvatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4 id="userName">John Doe</h4>
+                        <span>Patient</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="my-bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a>
+                <a href="my-reports.html" class="active"><i class="fas fa-file-medical"></i> My Reports</a>
+                <a href="../book-test.html"><i class="fas fa-flask"></i> Book New Test</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>My Reports</h1>
+                <p>View and download your test reports</p>
+            </div>
+
+            <!-- Reports Grid -->
+            <div id="reportsContainer">
+                <!-- Loaded dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const user = Auth.currentUser;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAvatar').textContent = getInitials(user.name);
+
+            loadReports();
+        });
+
+        function loadReports() {
+            const bookings = Storage.get('bookings') || [];
+            const reports = Storage.get('reports') || [];
+            
+            const userReports = reports
+                .filter(r => {
+                    const booking = bookings.find(b => b.id === r.bookingId);
+                    return booking && booking.userId === Auth.currentUser.id;
+                })
+                .sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+
+            const container = document.getElementById('reportsContainer');
+
+            if (userReports.length === 0) {
+                container.innerHTML = `
+                    <div class="card">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-file-medical" style="font-size: 80px; color: #e9ecef; margin-bottom: 20px;"></i>
+                            <h3>No Reports Available</h3>
+                            <p class="text-secondary">Your test reports will appear here once they are ready.</p>
+                            <a href="../book-test.html" class="btn btn-primary mt-2">Book a Test</a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
+                    ${userReports.map(r => {
+                        const booking = bookings.find(b => b.id === r.bookingId);
+                        return `
+                            <div class="card">
+                                <div class="card-body">
+                                    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
+                                        <div style="width: 60px; height: 60px; background: #fee2e2; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-file-pdf" style="font-size: 28px; color: #dc3545;"></i>
+                                        </div>
+                                        <div>
+                                            <h4 style="margin-bottom: 5px;">Report - ${r.bookingId}</h4>
+                                            <p class="text-secondary" style="font-size: 13px; margin: 0;">
+                                                <i class="fas fa-calendar"></i> ${formatDate(r.uploadedAt)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div style="background: var(--light-color); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                                        <p style="font-size: 14px; margin-bottom: 10px;"><strong>Patient:</strong> ${booking?.patientName || 'N/A'}</p>
+                                        <p style="font-size: 14px; margin: 0;"><strong>Tests:</strong> ${booking?.tests?.length || 0} Tests</p>
+                                    </div>
+                                    <div style="display: flex; gap: 10px;">
+                                        <button class="btn btn-primary" style="flex: 1;" onclick="downloadReport('${r.id}')">
+                                            <i class="fas fa-download"></i> Download
+                                        </button>
+                                        <button class="btn btn-outline" onclick="viewReport('${r.id}')">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function downloadReport(reportId) {
+            showToast('Downloading report...', 'info');
+            setTimeout(() => {
+                showToast('Report downloaded successfully!', 'success');
+            }, 1000);
+        }
+
+        function viewReport(reportId) {
+            showToast('Opening report viewer...', 'info');
+            // In a real app, this would open a PDF viewer
+        }
+    </script>
+</body>
+</html>

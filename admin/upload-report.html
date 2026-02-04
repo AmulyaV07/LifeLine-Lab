@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Report - Admin - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html"><i class="fas fa-calendar-check"></i> All Bookings</a>
+                <a href="patients.html"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html" class="active"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>Upload Report</h1>
+                <p>Upload test reports and notify patients via email</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 400px; gap: 30px;">
+                <!-- Upload Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-upload"></i> Upload Report</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm">
+                            <div class="form-group">
+                                <label for="bookingSelect">Select Booking *</label>
+                                <select id="bookingSelect" class="form-control" required onchange="loadBookingDetails()">
+                                    <option value="">Select a booking</option>
+                                </select>
+                            </div>
+
+                            <!-- Booking Details Preview -->
+                            <div id="bookingPreview" class="hidden" style="background: var(--light-color); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                                <h4 style="margin-bottom: 15px;"><i class="fas fa-user"></i> Patient Details</h4>
+                                <div id="patientDetails"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Upload Report File *</label>
+                                <div class="upload-area" id="uploadArea" onclick="document.getElementById('reportFile').click()">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <h4>Click to upload or drag and drop</h4>
+                                    <p>PDF, JPG, PNG (Max 10MB)</p>
+                                    <input type="file" id="reportFile" accept=".pdf,.jpg,.jpeg,.png" hidden>
+                                </div>
+                                <div class="uploaded-files" id="uploadedFiles"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="remarks">Remarks / Notes (Optional)</label>
+                                <textarea id="remarks" class="form-control" rows="3" placeholder="Any additional notes for the patient..."></textarea>
+                            </div>
+
+                            <div class="form-check mb-2">
+                                <input type="checkbox" id="sendEmail" checked>
+                                <label for="sendEmail">Send email notification to patient</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                                <i class="fas fa-upload"></i> Upload & Notify Patient
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Pending Bookings -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clock"></i> Pending Reports</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="pendingList">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let selectedFile = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadBookingsDropdown();
+            loadPendingList();
+
+            // Check for bookingId in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('bookingId');
+            if (bookingId) {
+                document.getElementById('bookingSelect').value = bookingId;
+                loadBookingDetails();
+            }
+
+            // File upload handlers
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('reportFile');
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFile(e.dataTransfer.files[0]);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                handleFile(e.target.files[0]);
+            });
+
+            // Form submit
+            document.getElementById('uploadForm').addEventListener('submit', uploadReport);
+        });
+
+        function loadBookingsDropdown() {
+            const bookings = Storage.get('bookings') || [];
+            const pendingBookings = bookings.filter(b => b.status === 'pending' || b.status === 'processing');
+            
+            const select = document.getElementById('bookingSelect');
+            pendingBookings.forEach(b => {
+                const option = document.createElement('option');
+                option.value = b.id;
+                option.textContent = `${b.id} - ${b.patientName} (${formatDate(b.appointmentDate)})`;
+                select.appendChild(option);
+            });
+        }
+
+        function loadBookingDetails() {
+            const bookingId = document.getElementById('bookingSelect').value;
+            const preview = document.getElementById('bookingPreview');
+            
+            if (!bookingId) {
+                preview.classList.add('hidden');
+                return;
+            }
+
+            const bookings = Storage.get('bookings') || [];
+            const booking = bookings.find(b => b.id === bookingId);
+
+            if (booking) {
+                document.getElementById('patientDetails').innerHTML = `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label class="text-secondary" style="font-size: 11px;">Name</label>
+                            <p style="margin: 0;">${booking.patientName}</p>
+                        </div>
+                        <div>
+                            <label class="text-secondary" style="font-size: 11px;">Age/Gender</label>
+                            <p style="margin: 0;">${booking.patientAge} yrs / ${booking.patientGender}</p>
+                        </div>
+                        <div>
+                            <label class="text-secondary" style="font-size: 11px;">Email</label>
+                            <p style="margin: 0;">${booking.patientEmail}</p>
+                        </div>
+                        <div>
+                            <label class="text-secondary" style="font-size: 11px;">Phone</label>
+                            <p style="margin: 0;">${booking.patientPhone}</p>
+                        </div>
+                    </div>
+                    <hr style="margin: 15px 0;">
+                    <label class="text-secondary" style="font-size: 11px;">Tests</label>
+                    <p style="margin: 0;">${booking.tests.map(t => t.name).join(', ')}</p>
+                `;
+                preview.classList.remove('hidden');
+            }
+        }
+
+        function loadPendingList() {
+            const bookings = Storage.get('bookings') || [];
+            const pending = bookings.filter(b => b.status === 'pending' || b.status === 'processing');
+
+            const container = document.getElementById('pendingList');
+
+            if (pending.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-2">
+                        <i class="fas fa-check-circle" style="font-size: 40px; color: var(--success-color); margin-bottom: 10px;"></i>
+                        <p class="text-secondary">All reports uploaded!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pending.map(b => `
+                <div style="padding: 15px 0; border-bottom: 1px solid #e9ecef; cursor: pointer;" onclick="selectBooking('${b.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${b.patientName}</strong>
+                            <p class="text-secondary" style="font-size: 12px; margin: 0;">
+                                ${b.id} • ${b.tests.length} Tests
+                            </p>
+                        </div>
+                        <span class="status-badge status-${b.status}">${b.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectBooking(bookingId) {
+            document.getElementById('bookingSelect').value = bookingId;
+            loadBookingDetails();
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+            if (!allowedTypes.includes(file.type)) {
+                showToast('Please upload PDF, JPG or PNG file', 'error');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('File size should be less than 10MB', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            
+            document.getElementById('uploadedFiles').innerHTML = `
+                <div class="uploaded-file">
+                    <i class="fas fa-file-${file.type === 'application/pdf' ? 'pdf' : 'image'}"></i>
+                    <div class="uploaded-file-info">
+                        <h5>${file.name}</h5>
+                        <span>${(file.size / 1024).toFixed(2)} KB</span>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeFile()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            document.getElementById('uploadedFiles').innerHTML = '';
+            document.getElementById('reportFile').value = '';
+        }
+
+        function uploadReport(e) {
+            e.preventDefault();
+
+            const bookingId = document.getElementById('bookingSelect').value;
+            
+            if (!bookingId) {
+                showToast('Please select a booking', 'error');
+                return;
+            }
+
+            if (!selectedFile) {
+                showToast('Please upload a report file', 'error');
+                return;
+            }
+
+            // Create report
+            const reportData = {
+                fileName: selectedFile.name,
+                fileType: selectedFile.type,
+                fileSize: selectedFile.size,
+                remarks: document.getElementById('remarks').value
+            };
+
+            const report = ReportSystem.upload(bookingId, reportData);
+
+            // Get booking details for email
+            const bookings = Storage.get('bookings') || [];
+            const booking = bookings.find(b => b.id === bookingId);
+
+            if (document.getElementById('sendEmail').checked && booking) {
+                // Simulate sending email
+                console.log(`Email sent to ${booking.patientEmail} with report ${report.id}`);
+                showToast(`Report uploaded! Email notification sent to ${booking.patientEmail}`, 'success');
+            } else {
+                showToast('Report uploaded successfully!', 'success');
+            }
+
+            // Reset form
+            document.getElementById('uploadForm').reset();
+            document.getElementById('bookingPreview').classList.add('hidden');
+            removeFile();
+            loadBookingsDropdown();
+            loadPendingList();
+
+            // Refresh the dropdown
+            const select = document.getElementById('bookingSelect');
+            select.innerHTML = '<option value="">Select a booking</option>';
+            loadBookingsDropdown();
+        }
+    </script>
+</body>
+</html>

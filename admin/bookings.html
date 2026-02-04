@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Bookings - Admin - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html" class="active"><i class="fas fa-calendar-check"></i> All Bookings</a>
+                <a href="patients.html"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>All Bookings</h1>
+                <p>Manage all test bookings</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="search-bar" style="flex: 1; max-width: 300px; margin: 0;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search bookings...">
+                </div>
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="filterStatus">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date:</label>
+                    <input type="date" id="filterDate" class="form-control" style="padding: 8px;">
+                </div>
+            </div>
+
+            <!-- Bookings Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive" id="bookingsTable">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Booking Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="bookingDetails">
+                <!-- Loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+                <button class="btn btn-primary" id="updateStatusBtn" onclick="updateStatus()">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let allBookings = [];
+        let currentBookingId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadBookings();
+
+            // Set status filter from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+            if (status) {
+                document.getElementById('filterStatus').value = status;
+                filterBookings();
+            }
+
+            // Event listeners
+            document.getElementById('searchInput').addEventListener('input', filterBookings);
+            document.getElementById('filterStatus').addEventListener('change', filterBookings);
+            document.getElementById('filterDate').addEventListener('change', filterBookings);
+        });
+
+        function loadBookings() {
+            allBookings = (Storage.get('bookings') || [])
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            renderBookings(allBookings);
+        }
+
+        function filterBookings() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('filterStatus').value;
+            const date = document.getElementById('filterDate').value;
+
+            let filtered = [...allBookings];
+
+            if (search) {
+                filtered = filtered.filter(b => 
+                    b.patientName.toLowerCase().includes(search) ||
+                    b.id.toLowerCase().includes(search) ||
+                    b.patientEmail.toLowerCase().includes(search)
+                );
+            }
+
+            if (status !== 'all') {
+                filtered = filtered.filter(b => b.status === status);
+            }
+
+            if (date) {
+                filtered = filtered.filter(b => b.appointmentDate === date);
+            }
+
+            renderBookings(filtered);
+        }
+
+        function renderBookings(bookings) {
+            const container = document.getElementById('bookingsTable');
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-inbox" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Bookings Found</h3>
+                        <p class="text-secondary">No bookings match your criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Patient</th>
+                            <th>Contact</th>
+                            <th>Appointment</th>
+                            <th>Tests</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bookings.map(b => `
+                            <tr>
+                                <td><strong>${b.id}</strong></td>
+                                <td>
+                                    <div class="order-patient">
+                                        <div class="patient-avatar">${getInitials(b.patientName)}</div>
+                                        <span>${b.patientName}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>${b.patientPhone}</small><br>
+                                    <small class="text-secondary">${b.patientEmail}</small>
+                                </td>
+                                <td>${formatDate(b.appointmentDate)}<br><small class="text-secondary">${b.appointmentTime}</small></td>
+                                <td>${b.tests.length} Tests</td>
+                                <td><strong>₹${b.total}</strong></td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn view" onclick="viewBooking('${b.id}')" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        ${b.status === 'processing' || b.status === 'pending' ? `
+                                            <button class="action-btn edit" onclick="window.location.href='upload-report.html?bookingId=${b.id}'" title="Upload Report">
+                                                <i class="fas fa-upload"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function viewBooking(bookingId) {
+            currentBookingId = bookingId;
+            const booking = allBookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            const container = document.getElementById('bookingDetails');
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Booking ID</label>
+                        <p style="margin: 0; font-weight: 500;">${booking.id}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Status</label>
+                        <p style="margin: 0;"><span class="status-badge status-${booking.status}">${booking.status}</span></p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Patient Name</label>
+                        <p style="margin: 0; font-weight: 500;">${booking.patientName}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Age / Gender</label>
+                        <p style="margin: 0;">${booking.patientAge} years / ${booking.patientGender}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Phone</label>
+                        <p style="margin: 0;">${booking.patientPhone}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Email</label>
+                        <p style="margin: 0;">${booking.patientEmail}</p>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <label class="text-secondary" style="font-size: 12px;">Address</label>
+                        <p style="margin: 0;">${booking.patientAddress}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Appointment Date</label>
+                        <p style="margin: 0;">${formatDate(booking.appointmentDate)}</p>
+                    </div>
+                    <div>
+                        <label class="text-secondary" style="font-size: 12px;">Time Slot</label>
+                        <p style="margin: 0;">${booking.appointmentTime}</p>
+                    </div>
+                </div>
+
+                <div style="background: var(--light-color); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px;">Tests Booked</h4>
+                    <ul style="padding-left: 20px; margin: 0;">
+                        ${booking.tests.map(t => `<li>${t.name} - ₹${t.price}</li>`).join('')}
+                    </ul>
+                    <hr style="margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                        <span>Total Amount:</span>
+                        <span>₹${booking.total}</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Update Status</label>
+                    <select id="newStatus" class="form-control">
+                        <option value="pending" ${booking.status === 'pending' ? 'selected' : ''}>Pending</option>
+                        <option value="processing" ${booking.status === 'processing' ? 'selected' : ''}>Processing</option>
+                        <option value="completed" ${booking.status === 'completed' ? 'selected' : ''}>Completed</option>
+                        <option value="cancelled" ${booking.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                    </select>
+                </div>
+            `;
+
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            currentBookingId = null;
+        }
+
+        function updateStatus() {
+            if (!currentBookingId) return;
+
+            const newStatus = document.getElementById('newStatus').value;
+            const bookings = Storage.get('bookings') || [];
+            const bookingIndex = bookings.findIndex(b => b.id === currentBookingId);
+
+            if (bookingIndex !== -1) {
+                const oldStatus = bookings[bookingIndex].status;
+                bookings[bookingIndex].status = newStatus;
+                Storage.set('bookings', bookings);
+
+                // Notify patient if status changed
+                if (oldStatus !== newStatus) {
+                    NotificationSystem.add({
+                        userId: bookings[bookingIndex].userId,
+                        title: 'Booking Status Updated',
+                        message: `Your booking #${currentBookingId} status has been updated to: ${newStatus.toUpperCase()}`,
+                        type: newStatus === 'completed' ? 'success' : 'info'
+                    });
+                }
+
+                showToast('Status updated successfully!', 'success');
+                closeModal();
+                loadBookings();
+            }
+        }
+    </script>
+</body>
+</html>

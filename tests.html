@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Tests - Life Line Lab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="tests.html" class="active">Our Tests</a></li>
+                <li><a href="book-test.html">Book Test</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>Our Tests</h1>
+        <p>Comprehensive range of diagnostic tests for your health</p>
+        <div class="breadcrumb">
+            <a href="index.html">Home</a>
+            <span>/</span>
+            <span>Our Tests</span>
+        </div>
+    </section>
+
+    <!-- Tests Section -->
+    <section class="tests-section">
+        <div class="container">
+            <!-- Search Bar -->
+            <div class="search-bar" style="max-width: 500px; margin: 0 auto 30px;">
+                <i class="fas fa-search"></i>
+                <input type="text" id="testSearch" placeholder="Search for tests...">
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="category-tabs" id="categoryTabs">
+                <button class="category-tab active" data-category="all">All Tests</button>
+            </div>
+
+            <!-- Tests Grid -->
+            <div class="tests-list" id="testsList">
+                <!-- Tests will be loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Health Packages -->
+    <section class="popular-tests">
+        <div class="container">
+            <h2 class="section-title">Health <span>Packages</span></h2>
+            <div class="tests-grid" id="packagesGrid">
+                <!-- Packages will be loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>Life Line <strong>Lab</strong></span>
+                    </div>
+                    <p>Your trusted partner in healthcare diagnostics. Accurate results, caring service.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="tests.html">Our Tests</a></li>
+                        <li><a href="book-test.html">Book Test</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Popular Tests</h4>
+                    <ul>
+                        <li><a href="book-test.html?test=cbc">Complete Blood Count</a></li>
+                        <li><a href="book-test.html?test=thyroid">Thyroid Profile</a></li>
+                        <li><a href="book-test.html?test=diabetes">Diabetes Panel</a></li>
+                        <li><a href="book-test.html?test=lipid">Lipid Profile</a></li>
+                        <li><a href="book-test.html?test=liver">Liver Function Test</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Health Street, Medical District</li>
+                        <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                        <li><i class="fas fa-envelope"></i> info@lifelinelab.com</li>
+                        <li><i class="fas fa-clock"></i> Mon-Sat: 7AM - 9PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Life Line Lab. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load categories
+            const categoryTabs = document.getElementById('categoryTabs');
+            TestData.categories.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'category-tab';
+                btn.dataset.category = cat.id;
+                btn.innerHTML = `${cat.icon} ${cat.name}`;
+                categoryTabs.appendChild(btn);
+            });
+
+            // Load all tests initially
+            loadTests('all');
+
+            // Load packages
+            loadPackages();
+
+            // Category tab click
+            categoryTabs.addEventListener('click', function(e) {
+                if (e.target.classList.contains('category-tab')) {
+                    document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+                    e.target.classList.add('active');
+                    loadTests(e.target.dataset.category);
+                }
+            });
+
+            // Search functionality
+            document.getElementById('testSearch').addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+                const tests = query ? TestData.tests.filter(t => 
+                    t.name.toLowerCase().includes(query) || 
+                    t.description.toLowerCase().includes(query)
+                ) : TestData.tests;
+                renderTests(tests);
+            });
+        });
+
+        function loadTests(category) {
+            const tests = category === 'all' ? TestData.tests : TestData.getTestsByCategory(category);
+            renderTests(tests);
+        }
+
+        function renderTests(tests) {
+            const container = document.getElementById('testsList');
+            container.innerHTML = tests.map(test => `
+                <div class="test-item" onclick="window.location.href='book-test.html?testId=${test.id}'">
+                    <div class="test-item-header">
+                        <h4>${test.name}</h4>
+                    </div>
+                    <p>${test.description}</p>
+                    <div class="d-flex justify-between align-center">
+                        <span class="test-item-price">₹${test.price}</span>
+                        <a href="book-test.html?testId=${test.id}" class="btn btn-sm btn-primary">Book Now</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadPackages() {
+            const container = document.getElementById('packagesGrid');
+            container.innerHTML = TestData.packages.map(pkg => `
+                <div class="test-card">
+                    <div class="test-icon">📦</div>
+                    <h3>${pkg.name}</h3>
+                    <p>${pkg.description}</p>
+                    <div class="test-price">₹${pkg.price}</div>
+                    <a href="book-test.html?package=${pkg.id}" class="btn btn-primary">Book Now</a>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

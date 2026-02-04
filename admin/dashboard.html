@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html">Home</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html"><i class="fas fa-calendar-check"></i> All Bookings <span class="badge-count" id="pendingCount">0</span></a>
+                <a href="patients.html"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back! Here's what's happening today.</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-icon blue">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="totalBookings">0</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="pendingBookings">0</h3>
+                        <p>Pending Bookings</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon green">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="completedToday">0</h3>
+                        <p>Completed Today</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon purple">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="totalPatients">0</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon red">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <h3 id="totalRevenue">₹0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Recent Bookings -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-calendar-alt"></i> Recent Bookings</h3>
+                        <a href="bookings.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="recent-orders" id="recentBookings">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div style="display: grid; gap: 15px;">
+                            <a href="upload-report.html" class="btn btn-primary" style="justify-content: flex-start;">
+                                <i class="fas fa-upload"></i> Upload Report
+                            </a>
+                            <a href="bookings.html?status=pending" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-clock"></i> View Pending Bookings
+                            </a>
+                            <a href="patients.html" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-users"></i> Manage Patients
+                            </a>
+                            <a href="messages.html" class="btn btn-outline" style="justify-content: flex-start;">
+                                <i class="fas fa-envelope"></i> View Messages
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Reports -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-exclamation-circle"></i> Pending Reports</h3>
+                        <a href="bookings.html?status=processing" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div id="pendingReports">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Appointments -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <h3><i class="fas fa-calendar-day"></i> Today's Appointments</h3>
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div id="todayAppointments">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if admin
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadStatistics();
+            loadRecentBookings();
+            loadPendingReports();
+            loadTodayAppointments();
+        });
+
+        function loadStatistics() {
+            const bookings = Storage.get('bookings') || [];
+            const users = Storage.get('users') || [];
+            const patients = users.filter(u => u.role !== 'admin');
+            
+            const today = new Date().toDateString();
+            const pendingBookings = bookings.filter(b => b.status === 'pending' || b.status === 'processing');
+            const completedToday = bookings.filter(b => 
+                b.status === 'completed' && new Date(b.createdAt).toDateString() === today
+            );
+            const totalRevenue = bookings.reduce((sum, b) => sum + (b.total || 0), 0);
+
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('pendingBookings').textContent = pendingBookings.length;
+            document.getElementById('pendingCount').textContent = pendingBookings.length;
+            document.getElementById('completedToday').textContent = completedToday.length;
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('totalRevenue').textContent = '₹' + totalRevenue.toLocaleString();
+
+            if (pendingBookings.length === 0) {
+                document.getElementById('pendingCount').style.display = 'none';
+            }
+        }
+
+        function loadRecentBookings() {
+            const bookings = Storage.get('bookings') || [];
+            const recentBookings = bookings
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 5);
+
+            const container = document.getElementById('recentBookings');
+
+            if (recentBookings.length === 0) {
+                container.innerHTML = '<p class="text-center text-secondary">No bookings yet</p>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${recentBookings.map(b => `
+                            <tr>
+                                <td>
+                                    <div class="order-patient">
+                                        <div class="patient-avatar">${getInitials(b.patientName)}</div>
+                                        <span>${b.patientName}</span>
+                                    </div>
+                                </td>
+                                <td>${formatDate(b.appointmentDate)}</td>
+                                <td><strong>₹${b.total}</strong></td>
+                                <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function loadPendingReports() {
+            const bookings = Storage.get('bookings') || [];
+            const pending = bookings.filter(b => b.status === 'processing').slice(0, 5);
+
+            const container = document.getElementById('pendingReports');
+
+            if (pending.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-2">
+                        <i class="fas fa-check-circle" style="font-size: 40px; color: var(--success-color); margin-bottom: 10px;"></i>
+                        <p class="text-secondary">All reports are up to date!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pending.map(b => `
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #e9ecef;">
+                    <div>
+                        <strong>${b.patientName}</strong>
+                        <p class="text-secondary" style="font-size: 13px; margin: 0;">${b.id} • ${b.tests.length} Tests</p>
+                    </div>
+                    <a href="upload-report.html?bookingId=${b.id}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-upload"></i> Upload
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        function loadTodayAppointments() {
+            const bookings = Storage.get('bookings') || [];
+            const today = new Date().toISOString().split('T')[0];
+            const todayBookings = bookings.filter(b => b.appointmentDate === today);
+
+            const container = document.getElementById('todayAppointments');
+
+            if (todayBookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-2">
+                        <i class="fas fa-calendar-times" style="font-size: 40px; color: #e9ecef; margin-bottom: 10px;"></i>
+                        <p class="text-secondary">No appointments for today</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = todayBookings.map(b => `
+                <div style="display: flex; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e9ecef;">
+                    <div style="width: 50px; height: 50px; background: var(--gradient-primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <strong>${b.patientName}</strong>
+                        <p class="text-secondary" style="font-size: 13px; margin: 0;">${b.appointmentTime}</p>
+                    </div>
+                    <span class="status-badge status-${b.status}">${b.status}</span>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

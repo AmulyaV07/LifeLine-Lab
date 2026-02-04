@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="../index.html">Home</a></li>
+                <li><a href="../tests.html">Our Tests</a></li>
+                <li><a href="../book-test.html">Book Test</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" id="userAvatar">JD</div>
+                    <div class="sidebar-user-info">
+                        <h4 id="userName">John Doe</h4>
+                        <span>Patient</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="my-bookings.html"><i class="fas fa-calendar-check"></i> My Bookings</a>
+                <a href="my-reports.html"><i class="fas fa-file-medical"></i> My Reports</a>
+                <a href="../book-test.html"><i class="fas fa-flask"></i> Book New Test</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="profile.html"><i class="fas fa-user"></i> My Profile</a>
+                <a href="notifications.html" class="active"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Stay updated with your test bookings and reports</p>
+                </div>
+                <button class="btn btn-outline" onclick="markAllRead()">
+                    <i class="fas fa-check-double"></i> Mark All as Read
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="notifications-list" id="notificationsList">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const user = Auth.currentUser;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userAvatar').textContent = getInitials(user.name);
+
+            loadNotifications();
+        });
+
+        function loadNotifications() {
+            const notifications = NotificationSystem.getByUser(Auth.currentUser.id)
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            const container = document.getElementById('notificationsList');
+
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-bell-slash" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Notifications</h3>
+                        <p class="text-secondary">You're all caught up!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.read ? '' : 'unread'}" onclick="markAsRead(${n.id})">
+                    <div class="notification-icon ${n.type || 'info'}">
+                        <i class="fas fa-${getNotificationIcon(n.type)}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <h5>${n.title}</h5>
+                        <p>${n.message}</p>
+                        <span class="notification-time">${formatDateTime(n.createdAt)}</span>
+                    </div>
+                    ${!n.read ? '<span style="width: 10px; height: 10px; background: var(--primary-color); border-radius: 50%;"></span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'success': return 'check-circle';
+                case 'warning': return 'exclamation-triangle';
+                case 'danger': return 'exclamation-circle';
+                default: return 'info-circle';
+            }
+        }
+
+        function markAsRead(notificationId) {
+            NotificationSystem.markAsRead(notificationId);
+            loadNotifications();
+        }
+
+        function markAllRead() {
+            const notifications = NotificationSystem.getByUser(Auth.currentUser.id);
+            notifications.forEach(n => NotificationSystem.markAsRead(n.id));
+            loadNotifications();
+            showToast('All notifications marked as read', 'success');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - Life Line Lab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .success-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 20px;
+        }
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            padding: 50px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #198754 0%, #20c997 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: scaleIn 0.5s ease;
+        }
+        .success-icon i {
+            font-size: 50px;
+            color: white;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .success-card h1 {
+            font-size: 32px;
+            color: #198754;
+            margin-bottom: 15px;
+        }
+        .success-card p {
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+        }
+        .booking-details {
+            background: var(--light-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        .booking-details h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-row .label {
+            color: var(--secondary-color);
+        }
+        .detail-row .value {
+            font-weight: 500;
+        }
+        .next-steps {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .next-steps h4 {
+            color: #198754;
+            margin-bottom: 15px;
+        }
+        .next-steps ul {
+            list-style: none;
+        }
+        .next-steps ul li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .next-steps ul li i {
+            color: #198754;
+            margin-top: 3px;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-page">
+        <div class="success-card">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h1>Booking Confirmed!</h1>
+            <p>Your test has been booked successfully. We'll contact you shortly to confirm the appointment.</p>
+
+            <div class="booking-details">
+                <h3><i class="fas fa-receipt"></i> Booking Details</h3>
+                <div class="detail-row">
+                    <span class="label">Booking ID</span>
+                    <span class="value" id="bookingId">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Patient Name</span>
+                    <span class="value" id="patientName">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Appointment</span>
+                    <span class="value" id="appointment">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Tests Booked</span>
+                    <span class="value" id="testCount">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Total Amount</span>
+                    <span class="value text-primary" id="totalAmount">-</span>
+                </div>
+            </div>
+
+            <div class="next-steps">
+                <h4><i class="fas fa-info-circle"></i> What's Next?</h4>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> You will receive a confirmation email shortly</li>
+                    <li><i class="fas fa-check-circle"></i> Our phlebotomist will call you before arriving</li>
+                    <li><i class="fas fa-check-circle"></i> Keep yourself hydrated before the test</li>
+                    <li><i class="fas fa-check-circle"></i> Reports will be emailed within 24-48 hours</li>
+                </ul>
+            </div>
+
+            <div class="action-buttons">
+                <a href="user/dashboard.html" class="btn btn-primary btn-lg">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+                <a href="index.html" class="btn btn-outline btn-lg">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('id');
+
+            if (bookingId) {
+                const bookings = Storage.get('bookings') || [];
+                const booking = bookings.find(b => b.id === bookingId);
+
+                if (booking) {
+                    document.getElementById('bookingId').textContent = booking.id;
+                    document.getElementById('patientName').textContent = booking.patientName;
+                    document.getElementById('appointment').textContent = 
+                        formatDate(booking.appointmentDate) + ', ' + booking.appointmentTime;
+                    document.getElementById('testCount').textContent = booking.tests.length + ' Tests';
+                    document.getElementById('totalAmount').textContent = '₹' + booking.total;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+.reports-page {
+  padding: 30px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.search-bar svg {
+  font-size: 20px;
+  color: var(--secondary);
+}
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  font-size: 15px;
+  background: none;
+}
+
+.search-bar input:focus {
+  outline: none;
+}
+
+.reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.report-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.report-card .report-icon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient);
+  color: var(--white);
+  border-radius: var(--radius);
+  font-size: 28px;
+}
+
+.report-info {
+  flex: 1;
+}
+
+.report-info h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.booking-ref {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.report-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.report-meta span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+
+.report-card .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 576px) {
+  .reports-page {
+    padding: 20px;
+  }
+
+  .report-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .report-info {
+    text-align: center;
+  }
+
+  .report-meta {
+    justify-content: center;
+  }
+}

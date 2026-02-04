@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Reports - Admin - Life Line Lab</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Life Line <strong>Lab</strong></span>
+            </a>
+            <div class="nav-buttons">
+                <button onclick="Auth.logout()" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user">
+                    <div class="sidebar-user-avatar" style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);">A</div>
+                    <div class="sidebar-user-info">
+                        <h4>Admin</h4>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <div class="sidebar-menu-title">Main Menu</div>
+                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="bookings.html"><i class="fas fa-calendar-check"></i> All Bookings</a>
+                <a href="patients.html"><i class="fas fa-users"></i> Patients</a>
+                <a href="upload-report.html"><i class="fas fa-upload"></i> Upload Report</a>
+                <a href="reports.html" class="active"><i class="fas fa-file-medical"></i> All Reports</a>
+                <div class="sidebar-menu-title">Communication</div>
+                <a href="messages.html"><i class="fas fa-envelope"></i> Messages</a>
+                <div class="sidebar-menu-title">Account</div>
+                <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-title">
+                <h1>All Reports</h1>
+                <p>View all uploaded test reports</p>
+            </div>
+
+            <!-- Search -->
+            <div class="filters">
+                <div class="search-bar" style="flex: 1; max-width: 400px; margin: 0;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search reports...">
+                </div>
+                <a href="upload-report.html" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload New Report
+                </a>
+            </div>
+
+            <!-- Reports Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive" id="reportsTable">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('active')">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <script src="../js/main.js"></script>
+    <script>
+        let allReports = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!Auth.isLoggedIn() || !Auth.isAdmin()) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            loadReports();
+            document.getElementById('searchInput').addEventListener('input', filterReports);
+        });
+
+        function loadReports() {
+            allReports = Storage.get('reports') || [];
+            renderReports(allReports);
+        }
+
+        function filterReports() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const bookings = Storage.get('bookings') || [];
+            
+            let filtered = allReports;
+            if (search) {
+                filtered = allReports.filter(r => {
+                    const booking = bookings.find(b => b.id === r.bookingId);
+                    return r.id.toLowerCase().includes(search) ||
+                           r.bookingId.toLowerCase().includes(search) ||
+                           (booking && booking.patientName.toLowerCase().includes(search));
+                });
+            }
+
+            renderReports(filtered);
+        }
+
+        function renderReports(reports) {
+            const container = document.getElementById('reportsTable');
+            const bookings = Storage.get('bookings') || [];
+
+            if (reports.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center p-3">
+                        <i class="fas fa-file-medical" style="font-size: 60px; color: #e9ecef; margin-bottom: 20px;"></i>
+                        <h3>No Reports Found</h3>
+                        <p class="text-secondary">No reports have been uploaded yet.</p>
+                        <a href="upload-report.html" class="btn btn-primary mt-2">Upload Report</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Report ID</th>
+                            <th>Booking ID</th>
+                            <th>Patient</th>
+                            <th>File</th>
+                            <th>Uploaded</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reports.map(r => {
+                            const booking = bookings.find(b => b.id === r.bookingId);
+                            return `
+                                <tr>
+                                    <td><strong>${r.id}</strong></td>
+                                    <td>${r.bookingId}</td>
+                                    <td>
+                                        <div class="order-patient">
+                                            <div class="patient-avatar">${booking ? getInitials(booking.patientName) : '?'}</div>
+                                            <span>${booking ? booking.patientName : 'Unknown'}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-file-pdf text-danger"></i>
+                                        ${r.fileName || 'report.pdf'}
+                                    </td>
+                                    <td>${formatDateTime(r.uploadedAt)}</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <button class="action-btn view" onclick="downloadReport('${r.id}')" title="Download">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            <button class="action-btn delete" onclick="deleteReport('${r.id}')" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function downloadReport(reportId) {
+            showToast('Downloading report...', 'info');
+            setTimeout(() => {
+                showToast('Report downloaded!', 'success');
+            }, 1000);
+        }
+
+        function deleteReport(reportId) {
+            if (!confirm('Are you sure you want to delete this report?')) return;
+
+            let reports = Storage.get('reports') || [];
+            reports = reports.filter(r => r.id !== reportId);
+            Storage.set('reports', reports);
+
+            showToast('Report deleted successfully', 'success');
+            loadReports();
+        }
+    </script>
+</body>
+</html>
