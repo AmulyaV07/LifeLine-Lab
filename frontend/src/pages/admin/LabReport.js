@@ -680,90 +680,123 @@ const LabReport = () => {
         </div>
       </div>
 
-      {/* Print Preview */}
+      {/* Print Preview - Matching PMD Format */}
       <div className={`print-preview ${showPreview ? 'show' : ''}`} ref={printRef}>
         <div className="report-page">
-          {/* Header with Lab Logo */}
-          <div className="report-header">
-            <div className="header-left">
-              <img src="/lab-logo.png" alt="Lab" className="lab-logo" onError={(e) => e.target.style.display = 'none'} />
+          {/* Header - Exact PMD Format */}
+          <div className="report-header-pmd">
+            <div className="header-top">
+              <h1 className="lab-name-main">LIFE LINE</h1>
+              <h2 className="lab-name-sub">CLINICAL LABORATORY NIGDHU</h2>
+              <p className="lab-address-pmd">opp. Shani Dham Mandir</p>
+              <p className="lab-contact-pmd">📞 8685075755, 8685075795</p>
             </div>
-            <div className="header-center">
-              <h1 className="lab-name-hindi">लैबोरेट्री</h1>
-              <h2 className="lab-name">Life Line Clinical Lab</h2>
-              <p className="lab-tagline">Advanced Diagnostic Center</p>
-              <p className="lab-address">शनी धाम मन्दिर के सामने, निगदू</p>
-            </div>
-            <div className="header-right">
-              <p><strong>📞 8685075755</strong></p>
-              <p>📧 lifeline0795@gmail.com</p>
+            <div className="header-tagline">
+              <p>FULLY AUTOMATIC COMPUTERIZED LABORATORY</p>
             </div>
           </div>
 
-          <div className="header-divider"></div>
+          <div className="header-divider-pmd"></div>
 
-          {/* Patient Info */}
-          <div className="patient-info-box">
-            <div className="info-row">
-              <div className="info-item"><span>Lab No:</span> <strong>{patient.labNo || '-'}</strong></div>
-              <div className="info-item"><span>Date:</span> <strong>{new Date(patient.reportDate).toLocaleDateString('en-IN')}</strong></div>
-            </div>
-            <div className="info-row">
-              <div className="info-item"><span>Patient Name:</span> <strong>{patient.name}</strong></div>
-              <div className="info-item"><span>Age/Gender:</span> <strong>{patient.age} / {patient.gender === 'male' ? 'M' : patient.gender === 'female' ? 'F' : 'O'}</strong></div>
-            </div>
-            <div className="info-row">
-              <div className="info-item"><span>Referred By:</span> <strong>{patient.referredBy || 'Self'}</strong></div>
-              <div className="info-item"><span>Sample Date:</span> <strong>{new Date(patient.sampleDate).toLocaleDateString('en-IN')}</strong></div>
-            </div>
-            {patient.address && (
-              <div className="info-row">
-                <div className="info-item full"><span>Address:</span> <strong>{patient.address}</strong></div>
+          {/* Patient Info - PMD Format */}
+          <div className="patient-info-pmd">
+            <div className="info-grid-pmd">
+              <div className="info-left">
+                <p><span className="label">Name</span> <span className="colon">:</span> <strong>{patient.name}</strong></p>
+                <p><span className="label">Age/Sex</span> <span className="colon">:</span> <strong>{patient.age} / {patient.gender === 'male' ? 'Male' : patient.gender === 'female' ? 'Female' : 'Other'}</strong></p>
+                <p><span className="label">Dr. Incharge</span> <span className="colon">:</span> <strong>{patient.referredBy || 'Self'}</strong></p>
+                {patient.address && <p><span className="label">Village</span> <span className="colon">:</span> <strong>{patient.address}</strong></p>}
               </div>
-            )}
+              <div className="info-right">
+                <p><span className="label">Lab. No.</span> <span className="colon">:</span> <strong>{patient.labNo || '-'}</strong></p>
+                <p><span className="label">Date</span> <span className="colon">:</span> <strong>{new Date(patient.reportDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</strong></p>
+                <p><span className="label">Sample Date</span> <span className="colon">:</span> <strong>{new Date(patient.sampleDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</strong></p>
+              </div>
+            </div>
           </div>
 
-          {/* Test Results */}
-          <div className="test-results">
+          <div className="section-divider-pmd"></div>
+
+          {/* Test Results - PMD Format */}
+          <div className="test-results-pmd">
             {selectedTests.map((test) => (
-              <div key={test.key} className="result-section">
-                <h3 className="test-title">{test.name}</h3>
-                <table className="result-table">
-                  <thead>
-                    <tr>
-                      <th>Test Parameter</th>
-                      <th>Result</th>
-                      <th>Unit</th>
-                      <th>Normal Range</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {test.parameters.map((param, idx) => (
-                      <tr key={idx}>
-                        <td>{param.name}</td>
-                        <td className={isAbnormal(param.value, param.range) ? 'abnormal-value' : ''}>
-                          <strong>{param.value || '-'}</strong>
-                          {isAbnormal(param.value, param.range) && ' *'}
-                        </td>
-                        <td>{param.unit}</td>
-                        <td>{param.range}</td>
+              <div key={test.key} className="result-section-pmd">
+                <h3 className="test-title-pmd">{test.name}</h3>
+                
+                {/* Special format for Widal Test */}
+                {test.key === 'widal' ? (
+                  <div className="widal-table-container">
+                    <p className="widal-method">by Semi-Quantitative Slide Method</p>
+                    <table className="widal-table">
+                      <thead>
+                        <tr>
+                          <th>Antigens</th>
+                          <th>1:20</th>
+                          <th>1:40</th>
+                          <th>1:80</th>
+                          <th>1:160</th>
+                          <th>1:320</th>
+                          <th className="titre-col">Antibody Titre</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {test.parameters.map((param, idx) => {
+                          const titre = param.value || '-';
+                          return (
+                            <tr key={idx}>
+                              <td className="antigen-name">{param.name.replace('Salmonella ', 'S. ')}</td>
+                              <td>{titre === '1:20' || parseInt(titre.split(':')[1]) >= 20 ? '+' : '-'}</td>
+                              <td>{parseInt(titre.split(':')[1]) >= 40 ? '+' : '-'}</td>
+                              <td>{parseInt(titre.split(':')[1]) >= 80 ? '+' : '-'}</td>
+                              <td>{parseInt(titre.split(':')[1]) >= 160 ? '+' : '-'}</td>
+                              <td>{parseInt(titre.split(':')[1]) >= 320 ? '+' : '-'}</td>
+                              <td className={isAbnormal(param.value, param.range) ? 'abnormal-value' : ''}><strong>{titre}</strong></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <table className="result-table-pmd">
+                    <thead>
+                      <tr>
+                        <th className="param-col">Test Parameter</th>
+                        <th className="result-col">Result</th>
+                        <th className="unit-col">Unit</th>
+                        <th className="range-col">Normal Range</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {test.parameters.map((param, idx) => (
+                        <tr key={idx}>
+                          <td>{param.name}</td>
+                          <td className={isAbnormal(param.value, param.range) ? 'abnormal-value' : ''}>
+                            <strong>{param.value || '-'}</strong>
+                            {isAbnormal(param.value, param.range) && ' *'}
+                          </td>
+                          <td>{param.unit}</td>
+                          <td>{param.range}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             ))}
           </div>
 
-          {/* Footer */}
-          <div className="report-footer">
-            <div className="footer-note">
-              <p>* Abnormal values are marked</p>
-              <p>This is a computer generated report.</p>
+          {/* Footer - PMD Format with Technician */}
+          <div className="report-footer-pmd">
+            <div className="footer-left">
+              <p className="footer-note-pmd">* Abnormal values are marked</p>
+              <p className="performed-at">TEST PERFORMED AT Life Line Clinical Lab Nigdhu</p>
             </div>
-            <div className="signature-area">
-              <div className="signature-line"></div>
-              <p>Authorized Signatory</p>
+            <div className="footer-right">
+              <div className="signature-box">
+                <p className="tech-name">VIKASH SINGH</p>
+                <p className="tech-qual">BSC.MLT</p>
+              </div>
             </div>
           </div>
         </div>
